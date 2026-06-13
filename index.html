@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Cup Rush</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0a0f0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+    
+    .game-container {
+      position: relative;
+      width: 375px;
+      max-width: 100vw;
+      touch-action: none;
+    }
+    
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }
+    
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .menu-overlay {
+      background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,30,0,0.75) 100%);
+    }
+    
+    .dead-overlay {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    
+    .menu-content {
+      text-align: center;
+    }
+    
+    .badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe066, #ff9900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 52px;
+      box-shadow: 0 0 32px rgba(255, 200, 0, 0.6);
+    }
+    
+    .menu-title {
+      font-weight: 900;
+      font-size: 44px;
+      color: #fff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    
+    .menu-subtitle {
+      font-weight: 900;
+      font-size: 34px;
+      color: #ffe066;
+      text-shadow: 0 2px 12px rgba(255, 180, 0, 0.5);
+      margin: -4px 0 24px 0;
+    }
+    
+    .controls-guide {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 24px;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 320px;
+    }
+    
+    .controls-guide p {
+      color: white;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    
+    .controls-guide p strong {
+      font-weight: bold;
+    }
+    
+    .controls-guide p:last-child {
+      margin-bottom: 0;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+    }
+    
+    .obstacle-legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      justify-content: center;
+    }
+    
+    .legend-item {
+      text-align: center;
+      font-size: 11px;
+    }
+    
+    .legend-item:nth-child(n+2) {
+      opacity: 0.6;
+    }
+    
+    .legend-label {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    
+    .legend-name {
+      color: white;
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+    
+    .legend-note {
+      color: rgba(255, 200, 0, 0.7);
+      font-size: 10px;
+    }
+    
+    .menu-cta {
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      animation: pulse 1.4s ease-in-out infinite;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+    }
+    
+    .dead-content {
+      background: white;
+      padding: 36px 44px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      width: 280px;
+      text-align: center;
+      margin: 0 16px;
+    }
+    
+    .dead-trophy {
+      font-size: 48px;
+      margin-bottom: 4px;
+    }
+    
+    .dead-title {
+      font-weight: 900;
+      font-size: 26px;
+      color: #111;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+    
+    .score-label {
+      text-transform: uppercase;
+      font-size: 10px;
+      color: #aaa;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    
+    .score-value {
+      font-weight: 900;
+      font-size: 56px;
+      color: #1a8a3a;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    
+    .best-value {
+      font-weight: bold;
+      font-size: 28px;
+      color: #444;
+      margin-bottom: 24px;
+    }
+    
+    .new-record {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe066, #ff9900);
+      color: #333;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+    
+    .replay-cta {
+      font-weight: 500;
+      font-size: 13px;
+      color: #aaa;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container" id="gameContainer">
+    <canvas id="gameCanvas" width="375" height="600"></canvas>
+    
+    <div id="menuOverlay" class="overlay menu-overlay">
+      <div class="menu-content">
+        <div class="badge">⚽</div>
+        <h1 class="menu-title">WORLD CUP</h1>
+        <h2 class="menu-subtitle">RUSH</h2>
+        
+        <div class="controls-guide">
+          <p><strong>Hold</strong> to rise · <strong>Release</strong> to fall</p>
+          <p>Navigate through goalposts without hitting them</p>
+        </div>
+        
+        <div class="obstacle-legend">
+          <div class="legend-item">
+            <div class="legend-label">from start</div>
+            <div class="legend-name">Goalposts</div>
+            <div class="legend-note">thread gap</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-label">score 8+</div>
+            <div class="legend-name">Tackle</div>
+            <div class="legend-note">fly over</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-label">score 20+</div>
+            <div class="legend-name">Header</div>
+            <div class="legend-note">duck under</div>
+          </div>
+        </div>
+        
+        <div class="menu-cta">⚽ Tap anywhere to Kick Off</div>
+      </div>
+    </div>
+    
+    <div id="deadOverlay" class="overlay dead-overlay hidden">
+      <div class="dead-content">
+        <div class="dead-trophy">🏆</div>
+        <h2 class="dead-title">FULL TIME!</h2>
+        
+        <p class="score-label">Score</p>
+        <p class="score-value" id="finalScore">0</p>
+        
+        <p class="score-label">Best</p>
+        <p class="best-value" id="bestScore">0</p>
+        
+        <div id="newRecordBadge" class="new-record hidden">🎉 New Record!</div>
+        
+        <p class="replay-cta">Tap anywhere to replay</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const W = 375, H = 600;
+    const BR = 16, BX = 85;
+    const GRAV = 0.48, MAX_FALL = 9.5;
+    const BASE_SPD = 3.0;
+    const CEIL_Y = 98 + BR, FLOOR_Y = H - 76 - BR;
+
+    const CUPS = [
+      { y: "2026", h: "USA 🇺🇸",        sky: "#1a3a6b" },
+      { y: "2022", h: "Qatar 🇶🇦",       sky: "#5c1a3a" },
+      { y: "2018", h: "Russia 🇷🇺",      sky: "#1a2a5c" },
+      { y: "2014", h: "Brazil 🇧🇷",      sky: "#0a3a1a" },
+      { y: "2010", h: "S. Africa 🇿🇦",   sky: "#1a3a2a" },
+      { y: "2006", h: "Germany 🇩🇪",     sky: "#2a2a2a" },
+      { y: "2002", h: "Korea/Japan 🇯🇵", sky: "#3a1a1a" },
+      { y: "1998", h: "France 🇫🇷",      sky: "#1a1a4a" },
+    ];
+
+    const getGap      = sc => Math.max(108, 165 - sc * 2.5);
+    const getSpacing  = sc => Math.max(190, 280 - sc * 2.8);
+    const getSpd      = sc => BASE_SPD + sc * 0.17;
+
+    function spawnObs(sc) {
+      const g  = getGap(sc);
+      const gY = 115 + Math.random() * (H - g - 205);
+      const pool = sc < 8 ? ["gate"] : sc < 20 ? ["gate", "gate", "low"] : ["gate", "gate", "low", "high"];
+      const type = pool[Math.floor(Math.random() * pool.length)];
+      return { x: W + 40, gY, g, type, w: 54, done: false };
+    }
+
+    function hitTest(by, o) {
+      if (BX + BR < o.x || BX - BR > o.x + o.w) return false;
+      if ((o.type === "gate" || o.type === "high") && by - BR < o.gY) return true;
+      if ((o.type === "gate" || o.type === "low") && by + BR > o.gY + o.g) return true;
+      return false;
+    }
+
+    function drawBG(ctx, bgX, ci) {
+      const cup = CUPS[ci % CUPS.length];
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.6);
+      sky.addColorStop(0, cup.sky);
+      sky.addColorStop(1, "#3a78c2");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.6);
+      ctx.fillStyle = "#2a8038";
+      ctx.fillRect(0, H * 0.6, W, H - H * 0.6);
+      const SW = 56;
+      for (let i = -1; i <= Math.ceil(W / SW) + 1; i++) {
+        const physK = Math.floor(bgX / SW) + i;
+        const vx = physK * SW - bgX;
+        ctx.fillStyle = physK % 2 === 0 ? "#2a8038" : "#268034";
+        ctx.fillRect(vx, 98, SW, H - 98);
+      }
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(0, 0, W, 92);
+      for (let i = 0; i < 72; i++) {
+        const px = ((i * 17 + bgX * 0.09) % (W + 16)) - 8;
+        const py = 6 + (i % 6) * 12 + (i % 4) * 3;
+        ctx.fillStyle = `hsl(${(i * 53) % 360},65%,52%)`;
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#c8c8c8";
+      ctx.fillRect(0, 90, W, 5);
+      const boardColors = ["#e8e800", "#00a0e0", "#e00020", "#00c040"];
+      for (let i = 0; i < 5; i++) {
+        const bx = ((i * 88 - bgX * 0.5) % (W + 88)) - 44;
+        ctx.fillStyle = boardColors[i % boardColors.length];
+        ctx.fillRect(bx, 90, 75, 8);
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.fillRect(bx, 90, 75, 8);
+      }
+      ctx.fillStyle = "#1c5c25";
+      ctx.fillRect(0, H - 76, W, 76);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, H - 76); ctx.lineTo(W, H - 76); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "bold 11px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(`⚽ FIFA WC ${cup.y} · ${cup.h}`, 8, H - 12);
+    }
+
+    function drawObs(ctx, o) {
+      const { x, gY, g, type, w } = o;
+      const bY = gY + g;
+      const bH = H - 76 - bY;
+      const NET = "rgba(210,210,210,0.92)";
+      const POST = "#fffce0";
+      const SHADOW = "rgba(0,0,0,0.18)";
+      const drawNet = (x1, y1, x2, y2) => {
+        ctx.strokeStyle = "rgba(255,255,255,0.3)";
+        ctx.lineWidth = 1;
+        for (let ny = y1; ny < y2; ny += 13) {
+          ctx.beginPath(); ctx.moveTo(x1, ny); ctx.lineTo(x2, ny); ctx.stroke();
+        }
+        for (let nx = x1; nx <= x2; nx += 13) {
+          ctx.beginPath(); ctx.moveTo(nx, y1); ctx.lineTo(nx, y2); ctx.stroke();
+        }
+      };
+      if (type === "gate" || type === "high") {
+        const topH = gY - 98;
+        if (topH > 0) {
+          ctx.fillStyle = SHADOW;
+          ctx.fillRect(x + 3, 98, w, topH);
+          ctx.fillStyle = NET;
+          ctx.fillRect(x, 98, w, topH);
+          drawNet(x, 98, x + w, gY);
+          ctx.fillStyle = POST;
+          ctx.fillRect(x - 6, gY - 12, w + 12, 12);
+          ctx.fillRect(x - 6, 98, 6, topH - 12);
+          ctx.fillRect(x + w, 98, 6, topH - 12);
+          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.fillRect(x - 5, 98, 2, topH - 12);
+        }
+      }
+      if (type === "gate" || type === "low") {
+        if (bH > 0) {
+          ctx.fillStyle = SHADOW;
+          ctx.fillRect(x + 3, bY, w, bH);
+          ctx.fillStyle = NET;
+          ctx.fillRect(x, bY, w, bH);
+          drawNet(x, bY, x + w, bY + bH);
+          ctx.fillStyle = POST;
+          ctx.fillRect(x - 6, bY, w + 12, 12);
+          ctx.fillRect(x - 6, bY + 12, 6, bH - 12);
+          ctx.fillRect(x + w, bY + 12, 6, bH - 12);
+          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.fillRect(x - 5, bY + 12, 2, bH - 12);
+        }
+      }
+      ctx.textAlign = "center";
+      ctx.font = "bold 13px Arial";
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      if (type === "high") ctx.fillText("▼ DUCK", x + w / 2, gY + 22);
+      if (type === "low") ctx.fillText("▲ JUMP", x + w / 2, bY - 9);
+    }
+
+    function drawBall(ctx, by) {
+      ctx.fillStyle = "rgba(0,0,0,0.15)";
+      ctx.beginPath();
+      ctx.ellipse(BX, by + BR + 4, BR * 0.68, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "white";
+      ctx.beginPath(); ctx.arc(BX, by, BR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#111";
+      ctx.beginPath(); ctx.arc(BX, by, BR * 0.3, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 72 - 90) * (Math.PI / 180);
+        ctx.beginPath();
+        ctx.arc(BX + Math.cos(a) * BR * 0.63, by + Math.sin(a) * BR * 0.63, BR * 0.155, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "#333"; ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const a1 = (i * 72 - 90) * (Math.PI / 180);
+        const a2 = ((i + 1) * 72 - 90) * (Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(BX + Math.cos(a1) * BR * 0.45, by + Math.sin(a1) * BR * 0.45);
+        ctx.lineTo(BX + Math.cos(a2) * BR * 0.45, by + Math.sin(a2) * BR * 0.45);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#444"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(BX, by, BR, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath(); ctx.arc(BX - BR * 0.3, by - BR * 0.3, BR * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawHUD(ctx, sc, holding, spd) {
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.rect(W / 2 - 38, 102, 76, 44);
+      ctx.fill();
+      ctx.fillStyle = "white";
+      ctx.font = "bold 30px Arial"; ctx.textAlign = "center";
+      ctx.fillText(sc, W / 2, 136);
+      const fires = spd > 6.5 ? "🔥🔥🔥" : spd > 5 ? "🔥🔥" : spd > 3.8 ? "🔥" : "";
+      if (fires) {
+        ctx.font = "14px Arial"; ctx.textAlign = "right";
+        ctx.fillText(fires, W - 10, 116);
+      }
+      if (holding) {
+        ctx.fillStyle = "rgba(255,224,0,0.92)";
+        ctx.beginPath(); ctx.arc(28, H - 110, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#333"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
+        ctx.fillText("▲", 28, H - 105);
+      }
+    }
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const deadOverlay = document.getElementById("deadOverlay");
+    let gameState = null;
+    let holding = false;
+    let best = 0;
+    let raf = null;
+    let phase = "menu";
+
+    function gameLoop() {
+      if (!gameState) return;
+      const g = gameState;
+      g.frame++;
+      g.bgX += g.spd;
+      g.vy = holding ? Math.max(g.vy - 1.15, -7.5) : Math.min(g.vy + GRAV, MAX_FALL);
+      g.by += g.vy;
+      if (g.by < CEIL_Y) { g.by = CEIL_Y; g.vy = 1.5; }
+      if (g.by > FLOOR_Y) { endGame(g.sc); return; }
+      const sp = getSpacing(g.sc);
+      const lx = g.obs.length ? g.obs[g.obs.length - 1].x : -999;
+      if (g.frame > 90 && (g.obs.length === 0 || W - lx >= sp)) {
+        g.obs.push(spawnObs(g.sc));
+      }
+      let dead = false;
+      for (const o of g.obs) {
+        o.x -= g.spd;
+        if (!o.done && o.x + o.w < BX - BR) {
+          o.done = true;
+          g.sc++;
+          g.spd = getSpd(g.sc);
+          if (g.sc % 8 === 0) g.ci = (g.ci + 1) % CUPS.length;
+        }
+        if (hitTest(g.by, o)) { dead = true; break; }
+      }
+      g.obs = g.obs.filter(o => o.x > -80);
+      if (dead) { endGame(g.sc); return; }
+      drawBG(ctx, g.bgX, g.ci);
+      g.obs.forEach(o => drawObs(ctx, o));
+      drawBall(ctx, g.by);
+      drawHUD(ctx, g.sc, holding, g.spd);
+      raf = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      if (raf) cancelAnimationFrame(raf);
+      holding = false;
+      gameState = { by: H / 2, vy: 0, obs: [], sc: 0, spd: BASE_SPD, frame: 0, bgX: 0, ci: 0 };
+      phase = "playing";
+      menuOverlay.classList.add("hidden");
+      deadOverlay.classList.add("hidden");
+      raf = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame(score) {
+      if (raf) cancelAnimationFrame(raf);
+      phase = "dead";
+      ctx.fillStyle = "rgba(220,0,0,0.38)";
+      ctx.fillRect(0, 0, W, H);
+      document.getElementById("finalScore").textContent = score;
+      if (score > best) {
+        best = score;
+        document.getElementById("bestScore").textContent = best;
+        document.getElementById("newRecordBadge").classList.remove("hidden");
+      } else {
+        document.getElementById("bestScore").textContent = best;
+        document.getElementById("newRecordBadge").classList.add("hidden");
+      }
+      deadOverlay.classList.remove("hidden");
+    }
+
+    function handleDown(e) {
+      holding = true;
+      if (phase === "menu" || phase === "dead") {
+        startGame();
+      }
+    }
+
+    function handleUp(e) {
+      holding = false;
+    }
+
+    document.addEventListener("mousedown", handleDown, true);
+    document.addEventListener("mouseup", handleUp, true);
+    document.addEventListener("touchstart", handleDown, true);
+    document.addEventListener("touchend", handleUp, true);
+  </script>
+</body>
+</html>
